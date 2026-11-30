@@ -100,7 +100,6 @@ export function orderView(record) {
     nozzles: [String(record.bico_mm)],
     url: record.link,
     notes: record.observacoes || '',
-    deadline: '',
     started: '',
     completedDate: ['finalizado', 'cancelado', 'recusado'].includes(
       record.status

@@ -24,7 +24,6 @@ export function initPartnerOrders() {
     );
     text(card, '[data-order-device]', order.device);
     text(card, '[data-order-material]', order.material);
-    text(card, '[data-order-deadline]', order.deadline);
     if (active) text(card, '[data-order-started]', order.started);
     if (!active) {
       const priority = card.querySelector('.order-status.urgent');
@@ -40,7 +39,6 @@ export function initPartnerOrders() {
     );
     tail(detail.querySelector('[data-order-detail-device]'), order.device);
     tail(detail.querySelector('[data-order-detail-material]'), order.material);
-    tail(detail.querySelector('[data-order-detail-deadline]'), order.deadline);
     card
       .querySelector('[data-order-action="details"]')
       .setAttribute('aria-controls', detail.id);
