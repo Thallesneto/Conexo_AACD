@@ -34,6 +34,7 @@ with sync_playwright() as p:
     page.route("https://cdn.userway.org/**", lambda route: route.abort())
     page.route("https://tile.openstreetmap.org/**", lambda route: route.abort())
     page.goto(url + "/#login")
+    page.locator('#login [data-login-mode="parceiro"]').click()
     page.locator("#login [name=email]").fill(fixture["partner"]["email"])
     page.locator("#login [name=password]").fill(fixture["password"])
     page.locator("#login [type=submit]").click()
@@ -87,3 +88,4 @@ with sync_playwright() as p:
     print(
         "PASS: edição com uma consulta, dimensões e materiais persistidos, criação, remoção e limpeza ao sair."
     )
+

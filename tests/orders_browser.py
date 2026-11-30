@@ -35,6 +35,7 @@ with sync_playwright() as p:
         page.route("https://cdn.userway.org/**", lambda r: r.abort())
         page.route("https://tile.openstreetmap.org/**", lambda r: r.abort())
         page.goto(URL + "/#login")
+        page.locator(f'#login [data-login-mode="{user["perfil"]}"]').click()
         page.locator("#login [name=email]").fill(user["email"])
         page.locator("#login [name=password]").fill(f["password"])
         page.locator("#login button[type=submit]").click()
@@ -181,3 +182,4 @@ with sync_playwright() as p:
         "PASS: Chromium conectado; criação, persistência após reload, recusa, reencaminhamento, aceite, finalização e histórico sem erros JS."
     )
     b.close()
+

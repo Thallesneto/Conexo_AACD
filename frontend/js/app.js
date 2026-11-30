@@ -158,9 +158,14 @@ app.addEventListener('input', (event) => {
 
 async function submitLogin(form) {
   const button = form.querySelector('[type=submit]');
+  const modes = document.querySelectorAll('#login [data-login-mode]');
   button.disabled = true;
+  modes.forEach((mode) => {
+    mode.disabled = true;
+  });
   try {
     const user = await login({
+      perfil: loginMode,
       email: form.elements.namedItem('email').value,
       password: form.elements.namedItem('password').value
     });
@@ -177,6 +182,9 @@ async function submitLogin(form) {
     document.getElementById('login-feedback').textContent = error.message;
   } finally {
     button.disabled = false;
+    modes.forEach((mode) => {
+      mode.disabled = false;
+    });
   }
 }
 

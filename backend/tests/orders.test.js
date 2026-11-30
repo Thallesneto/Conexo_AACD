@@ -63,6 +63,7 @@ class Client {
       (
         await this.send('POST', '/api/auth/login', {
           email: user.email,
+          perfil: user.perfil,
           password
         })
       ).status,

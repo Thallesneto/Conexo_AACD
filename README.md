@@ -229,7 +229,7 @@ No Windows, também estão disponíveis [preparar-bancos.bat](backend/preparar-b
 
 ## Regras de funcionamento
 
-- O perfil do usuário é obtido pelo banco. A seleção AACD/Parceiro na tela organiza o formulário de login.
+- O perfil do usuário é obtido pelo banco. No login, a opção AACD/Parceiro selecionada precisa corresponder ao perfil da conta; uma divergência é recusada antes de autenticar a sessão.
 - Novas contas aguardam homologação. A conta AACD inicial é criada homologada pelo seed.
 - Contas AACD acessam pedidos e solicitações da própria unidade. Parceiros acessam os próprios pedidos e impressoras.
 - A unidade de uma conta AACD é mantida na edição do próprio perfil.
@@ -297,3 +297,4 @@ A instalação dos navegadores, o caminho do Chromium e as variáveis dos testes
 | `npm run dev` | Reiniciar o backend após alterações |
 | `npm --prefix backend test` | Executar a suíte Node.js com `.env.test` |
 | `node tests/data_contract.mjs` | Verificar o contrato do cliente HTTP |
+

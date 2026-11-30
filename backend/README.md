@@ -194,7 +194,7 @@ As gravações de impressoras e o encaminhamento de pedidos usam um bloqueio na 
 
 - Novos cadastros aguardam homologação. A conta AACD inicial utiliza o seed.
 - Um email deve identificar uma única conta entre os dois perfis. O repositório serializa cadastro e edição de email para conferir ambas as tabelas.
-- O login identifica o perfil pelo banco. A seleção visual AACD/Parceiro não concede permissões.
+- O login identifica o perfil pelo banco e exige que ele corresponda à opção AACD/Parceiro enviada pelo formulário. A seleção não concede permissões nem altera o perfil da conta.
 - A autenticação usa cookie `conexo.sid` e sessão persistente no MySQL, com duração configurada de oito horas.
 - O login regenera a sessão; o logout a destrói no servidor.
 - As senhas usam bcrypt com custo 12. Senhas de cadastro devem ter pelo menos oito caracteres e no máximo 72 bytes UTF-8.
@@ -246,7 +246,7 @@ Para um cliente HTTP próprio:
 
 1. Faça `GET /api/auth/csrf` e preserve o cookie recebido.
 2. Envie o `csrfToken` retornado no cabeçalho `X-CSRF-Token` das chamadas POST, PATCH e DELETE.
-3. Faça login com email e senha, mantendo o cookie.
+3. Faça login com email, senha e `perfil` (`aacd` ou `parceiro`), mantendo o cookie. Perfil ausente ou inválido retorna `422`; uma conta de outro perfil retorna `403` com código `LOGIN_PROFILE_MISMATCH`, sem autenticar a sessão.
 4. Após o login, utilize o novo `csrfToken` retornado e o cookie atualizado nas próximas operações.
 
 O frontend já executa esse controle. O backend aceita JSON com limite de 24 KB. Cadastro e login compartilham um limitador de 40 requisições por janela de 15 minutos; a geocodificação permite 12 requisições por minuto.
@@ -441,3 +441,4 @@ A fixture é salva no diretório temporário do sistema. `CONEXO_ORDERS_FIXTURE`
 O teste `../tests/backend_browser.py` também cobre cadastro e homologação. Ele exige `SEED_AACD_EMAIL` e `SEED_AACD_PASSWORD` no ambiente do Python, com os dados de uma conta AACD de teste. Variáveis de `.env.test` não são carregadas automaticamente por scripts Python.
 
 Há verificações isoladas de interface, mapa e confirmação do pino em `../tests/`. Os scripts `browser_smoke.py` e `map_visibility.py` procuram o Chromium no PATH. Os testes de navegador são executados separadamente de `npm test`.
+

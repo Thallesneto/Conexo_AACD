@@ -59,11 +59,11 @@ class Client {
     return { status: response.status, value, headers: response.headers };
   }
 
-  async login(email) {
+  async login(email, perfil = 'aacd') {
     const r = await this.request('POST', '/api/auth/login', {
       email,
       ...credentials,
-      perfil: 'parceiro'
+      perfil
     });
     assert.equal(r.status, 200);
     return r.value.user;
@@ -161,6 +161,7 @@ test('perfil vem do banco; senha incorreta e CSRF inválido são rejeitados', as
     (
       await client.request('POST', '/api/auth/login', {
         email: root.email,
+        perfil: 'aacd',
         password: 'errada'
       })
     ).status,
@@ -197,6 +198,7 @@ test('perfil vem do banco; senha incorreta e CSRF inválido são rejeitados', as
   const loginClient = new Client();
   const logged = await loginClient.request('POST', '/api/auth/login', {
     email: root.email,
+    perfil: 'aacd',
     ...credentials
   });
   assert.match(logged.headers.get('set-cookie'), /HttpOnly/i);
@@ -286,12 +288,34 @@ test('parceiro confirma coordenada no Brasil, número opcional e fica não homol
   partner = result.value.user;
   assert.equal(partner.homologado, false);
   assert.equal(partner.numero, '');
-  await client.login(partner.email);
+  await client.login(partner.email, 'parceiro');
   assert.equal(
     (await client.request('POST', '/api/aacd/' + root.id + '/homologacao'))
       .status,
     403
   );
+});
+
+test('login exige perfil válido e recusa o perfil oposto sem autenticar a sessão', async () => {
+  for (const user of [root, partner]) {
+    const client = new Client();
+    for (const perfil of [undefined, 'admin']) {
+      const result = await client.request('POST', '/api/auth/login', {
+        email: user.email, ...credentials, perfil
+      });
+      assert.equal(result.status, 422);
+    }
+    const mismatch = await client.request('POST', '/api/auth/login', {
+      email: user.email, ...credentials,
+      perfil: user.perfil === 'aacd' ? 'parceiro' : 'aacd'
+    });
+    assert.equal(mismatch.status, 403);
+    assert.equal(mismatch.value.error.code, 'LOGIN_PROFILE_MISMATCH');
+    assert.equal((await client.request('GET', '/api/auth/me')).status, 401);
+    const logged = await client.login(user.email, user.perfil);
+    assert.equal(logged.perfil, user.perfil);
+    assert.equal((await client.request('GET', '/api/auth/me')).status, 200);
+  }
 });
 
 test('um email não pode ser cadastrado simultaneamente nas duas tabelas', async () => {
@@ -309,7 +333,7 @@ test('um email não pode ser cadastrado simultaneamente nas duas tabelas', async
 
 test('impressoras persistem no Mongo, respeitam proprietário e soft delete', async () => {
   const client = new Client();
-  await client.login(partner.email);
+  await client.login(partner.email, 'parceiro');
   const created = await client.request('POST', '/api/impressoras', printerBody);
   assert.equal(created.status, 201);
   const id = created.value._id;
@@ -324,7 +348,7 @@ test('impressoras persistem no Mongo, respeitam proprietário e soft delete', as
     partnerBody('other-' + suffix + '@example.org')
   );
   assert.equal(other.status, 201);
-  await second.login(other.value.user.email);
+  await second.login(other.value.user.email, 'parceiro');
   assert.equal(
     (await second.request('GET', '/api/impressoras/' + id)).status,
     404
@@ -529,3 +553,4 @@ test('unicidade entre tabelas respeita também a equivalência de acentos do MyS
   ]);
   assert.deepEqual(responses.map((r) => r.status).sort(), [201, 409]);
 });
+

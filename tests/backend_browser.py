@@ -22,8 +22,9 @@ with sync_playwright() as p:
   expect(page.locator('#evaluation-dialog')).to_have_attribute('data-test-modal-ready','true')
   page.locator('#evaluation-dialog [data-bs-dismiss=modal]').click()
   expect(page.locator('#evaluation-dialog')).to_be_hidden()
- def login(page,email,password):
+ def login(page,email,password,perfil='aacd'):
   page.goto(URL+'#login');expect(page.locator('#login')).to_be_visible()
+  page.locator(f'#login [data-login-mode="{perfil}"]').click()
   page.locator('#login [name=email]').fill(email);page.locator('#login [name=password]').fill(password)
   page.get_by_role('button',name='Entrar no Sistema',exact=True).click()
  admin_context=context();admin=admin_context.new_page()
@@ -32,6 +33,10 @@ with sync_playwright() as p:
  admin.goto(URL+'#login');expect(admin.locator('#login')).to_be_visible()
  admin.get_by_role('button',name='Parceiro',exact=True).click()
  admin.locator('#login [name=email]').fill(ADMIN_EMAIL);admin.locator('#login [name=password]').fill(ADMIN_PASSWORD)
+ admin.get_by_role('button',name='Entrar no Sistema',exact=True).click()
+ expect(admin.locator('#login-feedback')).to_have_text('Esta conta é da AACD. Selecione AACD para entrar.')
+ expect(admin.locator('#aacd-inicio')).to_be_hidden()
+ admin.get_by_role('button',name='AACD',exact=True).click()
  admin.get_by_role('button',name='Entrar no Sistema',exact=True).click()
  expect(admin.locator('#aacd-inicio')).to_be_visible()
  assert admin.locator('#partner-header').is_hidden()
@@ -107,7 +112,10 @@ with sync_playwright() as p:
  expect(admin.locator('[data-home-partners] .home-partner-line').filter(has_text='Laboratório Browser '+suffix)).to_have_count(0)
  expect(admin.locator('#aacd-network-grid .aacd-network-card').filter(has_text='Laboratório Browser '+suffix)).to_have_count(1)
  assert len(pending_reads)==reads_before+1,'Homologar deve atualizar os dois painéis com uma consulta aos pendentes.'
- login(partner,partner_email,ADMIN_PASSWORD);expect(partner.locator('#parceiro-inicio')).to_be_visible()
+ login(partner,partner_email,ADMIN_PASSWORD)
+ expect(partner.locator('#login-feedback')).to_have_text('Esta conta é de parceiro. Selecione Parceiro para entrar.')
+ expect(partner.locator('#parceiro-inicio')).to_be_hidden()
+ login(partner,partner_email,ADMIN_PASSWORD,'parceiro');expect(partner.locator('#parceiro-inicio')).to_be_visible()
  card=partner.locator('#printer-grid .printer-card').filter(has_text='FDM Browser '+suffix);expect(card).to_be_visible()
  before=card.inner_text();card.get_by_role('button',name='Gerenciar',exact=True).click()
  expect(partner.locator('#parceiro-impressora')).to_be_visible()
@@ -145,3 +153,4 @@ with sync_playwright() as p:
  assert not errors,errors
  browser.close()
  print('PASS: perfil do servidor, código gerado/manual, cadastro e homologação AACD, cadastro parceiro com mapa, Mongo persistente, edição sem alterações, logout e responsividade.')
+
