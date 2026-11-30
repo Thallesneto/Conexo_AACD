@@ -100,6 +100,21 @@ export function createAuthService(repo, config, geo) {
     const match =
       rows[0] && (await bcrypt.compare(body.password, rows[0].senha_hash));
     check(match, 'Email ou senha inválidos.', 401);
+
+    check(
+      ['aacd', 'parceiro'].includes(body.perfil),
+      'Selecione AACD ou Parceiro para entrar.'
+    );
+
+    check(
+      rows[0].perfil === body.perfil,
+      body.perfil === 'aacd'
+        ? 'Esta conta é de parceiro. Selecione Parceiro para entrar.'
+        : 'Esta conta é da AACD. Selecione AACD para entrar.',
+      403,
+      'LOGIN_PROFILE_MISMATCH'
+    );
+
     return publicUser(rows[0]);
   }
   return { register, login };

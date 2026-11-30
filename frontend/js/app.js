@@ -161,6 +161,7 @@ async function submitLogin(form) {
   button.disabled = true;
   try {
     const user = await login({
+      perfil: loginMode,
       email: form.elements.namedItem('email').value,
       password: form.elements.namedItem('password').value
     });
