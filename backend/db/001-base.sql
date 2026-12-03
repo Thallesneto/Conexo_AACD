@@ -1,16 +1,3 @@
-
--- =====================================================================
--- CoNexo (TTI2006) - Banco relacional (MySQL 8.0+)
--- Versão de 10/11/2026: separação Solicitação (demanda da AACD) x Pedido (match)
--- Execução: MySQL Workbench (File > Open SQL Script, depois o ícone de raio para executar tudo)
--- =====================================================================
--- ATENÇÃO: o nome do schema ("conexo") é uma suposição. Troque se o seu for outro.
--- Para recomeçar do zero em desenvolvimento, descomente o bloco abaixo
--- (APAGA TODOS OS DADOS do schema):
---
--- DROP DATABASE IF EXISTS conexo;
--- =====================================================================
-
 CREATE DATABASE IF NOT EXISTS conexo
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_0900_ai_ci;

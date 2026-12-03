@@ -22,6 +22,7 @@ export function createAuthService(repo, config, geo) {
     let values;
     if (role === 'aacd') {
       check(config.units.includes(body.unit), 'Selecione uma unidade válida.');
+      
       values = {
         unit: body.unit,
         holder: string(body.holder, 'o nome do titular')

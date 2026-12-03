@@ -1,4 +1,3 @@
-
 -- Migração aditiva. O executor verifica cada coluna antes de aplicar o ALTER.
 ALTER TABLE solicitacao ADD COLUMN codigo VARCHAR(100) NULL;
 ALTER TABLE solicitacao ADD COLUMN unidade VARCHAR(100) NULL;

@@ -1,6 +1,6 @@
 
 
-const dbConexo = db.getSiblingDB('conexo'); // nome do banco é uma suposição
+const dbConexo = db.getSiblingDB('conexo');
 
 // Coleção IMPRESSORAS
 //
